@@ -3,13 +3,16 @@ export const GEMINI_KEYS = [
   process.env.GEMINI_API_KEY_2,
   process.env.GEMINI_API_KEY_3,
   process.env.GEMINI_API_KEY_4,
-].filter(Boolean);
+].filter(
+  (key): key is string =>
+    typeof key === "string" && key.trim().length > 0
+);
 
 let currentKeyIndex = 0;
 
-export function getGeminiKey() {
+export function getGeminiKey(): string | null {
   if (GEMINI_KEYS.length === 0) {
-    throw new Error("No Gemini API keys configured");
+    return null;
   }
 
   const key = GEMINI_KEYS[currentKeyIndex];
@@ -17,5 +20,5 @@ export function getGeminiKey() {
   currentKeyIndex =
     (currentKeyIndex + 1) % GEMINI_KEYS.length;
 
-  return key!;
+  return key;
 }

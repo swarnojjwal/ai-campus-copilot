@@ -1,19 +1,30 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { getGeminiKey } from "@/lib/gemini";
+import { getGeminiKey, GEMINI_KEYS } from "@/lib/gemini";
 import { NextRequest } from "next/server";
-import { GEMINI_KEYS } from "@/lib/gemini";
-
-const genAI = new GoogleGenerativeAI(
-    getGeminiKey()
-);
 
 export async function POST(req: NextRequest) {
     try {
         if (GEMINI_KEYS.length === 0) {
-            return Response.json({
-                reply: "No Gemini API keys configured."
-            });
+            return Response.json(
+                {
+                    reply: "No Gemini API keys configured.",
+                },
+                { status: 500 }
+            );
         }
+
+        const apiKey = getGeminiKey();
+
+        if (!apiKey) {
+            return Response.json(
+                {
+                    reply: "No Gemini API keys configured.",
+                },
+                { status: 500 }
+            );
+        }
+
+        const genAI = new GoogleGenerativeAI(apiKey);
 
         const { prompt } = await req.json();
 
@@ -43,14 +54,16 @@ Your responsibilities:
         return Response.json({
             reply: result.response.text(),
         });
-
     } catch (error: any) {
         console.error("Library Gemini Error:", error);
 
-        return Response.json({
-            reply:
-                "Sorry, something went wrong: " +
-                (error?.message || "Unknown error"),
-        });
+        return Response.json(
+            {
+                reply:
+                    "Sorry, something went wrong: " +
+                    (error?.message || "Unknown error"),
+            },
+            { status: 500 }
+        );
     }
 }
